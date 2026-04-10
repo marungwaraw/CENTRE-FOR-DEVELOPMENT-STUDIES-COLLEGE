@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>CDS Dissertation Guide | 12 Interactive Slides</title>
+  <!-- Tailwind + Font Awesome + Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js for slide 8 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; overflow: hidden; background: #0f172a; }
+    .slides-wrapper { display: flex; height: 100vh; width: 100%; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1); will-change: transform; }
+    .slide-item { flex: 0 0 100%; height: 100vh; overflow-y: auto; scrollbar-width: thin; background: #f1f5f9; position: relative; }
+    .slide-item::-webkit-scrollbar { width: 5px; }
+    .slide-item::-webkit-scrollbar-track { background: #e2e8f0; }
+    .slide-item::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    /* Sidebar */
+    .sidebar-nav {
+      position: fixed; left: 0; top: 0; width: 240px; height: 100%;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
+      z-index: 40; padding: 24px 12px; overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      transition: transform 0.2s;
+    }
+    .sidebar-item {
+      padding: 10px 14px; margin-bottom: 6px; border-radius: 12px;
+      color: #cbd5e1; font-size: 14px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s;
+    }
+    .sidebar-item i { width: 24px; font-size: 14px; }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); color: white; }
+    .sidebar-item.active-slide { background: #2563eb; color: white; box-shadow: 0 4px 8px rgba(37,99,235,0.3); }
+    .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: #3b82f6; z-index: 50; width: 0%; transition: width 0.2s ease; }
+    .nav-btn {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); color: white;
+      width: 44px; height: 44px; border-radius: 60px; display: flex;
+      align-items: center; justify-content: center; cursor: pointer;
+      z-index: 45; font-size: 22px; transition: 0.2s;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .nav-btn:hover { background: #2563eb; transform: translateY(-50%) scale(1.05); }
+    #prevBtn { left: 260px; }
+    #nextBtn { right: 24px; }
+    @media (max-width: 700px) {
+      .sidebar-nav { transform: translateX(-100%); }
+      #prevBtn { left: 16px; }
+      .sidebar-nav.open { transform: translateX(0); }
+      .nav-btn { width: 38px; height: 38px; font-size: 18px; }
+    }
+    .cds-card { background: white; border-radius: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 1px solid #eef2ff; }
+    .gradient-header { background: linear-gradient(98deg, #0f2b3d 0%, #1e4a76 100%); }
+  </style>
+</head>
+<body>
+
+<div class="progress-top" id="globalProgress"></div>
+<div class="sidebar-nav" id="sidebarPanel">
+  <div class="text-white text-sm font-semibold mb-4 px-3 flex items-center gap-2">
+    <i class="fas fa-graduation-cap"></i> <span>CDS Guide</span>
+  </div>
+  <div id="sidebarList"></div>
+</div>
+<div id="prevBtn" class="nav-btn"><i class="fas fa-chevron-left"></i></div>
+<div id="nextBtn" class="nav-btn"><i class="fas fa-chevron-right"></i></div>
+<div class="slides-wrapper" id="slidesContainer"></div>
+
+<script>
+  // --------------------------------------------------------------
+  // 12 SLIDES – integrated with new Slide 6 (Literature Review)
+  // --------------------------------------------------------------
+  const slidesData = [
+    { // SLIDE 0 - Cover
+      title: "Cover",
+      content: `<div class="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center relative overflow-hidden"><div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_20%,#60a5fa,transparent_70%)]"></div><div class="relative z-10 text-center px-6 max-w-4xl"><div class="inline-block px-4 py-1 rounded-full bg-white/10 backdrop-blur text-blue-200 text-sm mb-6">CENTRE FOR DEVELOPMENT STUDIES</div><h1 class="text-5xl md:text-7xl font-bold text-white mb-4 font-[Montserrat]">CDS Dissertation Guide</h1><div class="w-24 h-1 bg-blue-400 mx-auto my-6 rounded-full"></div><p class="text-xl text-blue-100 mb-8">A Comprehensive Framework for Research Excellence</p><div class="flex flex-wrap justify-center gap-6 text-white/90 bg-white/10 backdrop-blur rounded-2xl p-6 max-w-xl mx-auto"><div><i class="fas fa-user-graduate text-blue-300 mr-2"></i> Wanzi Marungwara</div><div><i class="fas fa-chalkboard-user text-blue-300 mr-2"></i> Assistant Lecturer</div></div><div class="mt-8 flex gap-4 justify-center text-slate-300 text-sm"><span><i class="fas fa-map-marker-alt mr-1"></i> 4 Elons Court, Bulawayo</span><span><i class="fas fa-envelope mr-1"></i> infor@cdscollege.com</span></div><div class="mt-10 flex gap-4 justify-center"><div class="bg-white/10 rounded-xl px-5 py-2"><span class="font-bold text-white">5</span> <span class="text-xs">Chapters</span></div><div class="bg-white/10 rounded-xl px-5 py-2"><span class="font-bold text-white">12</span> <span class="text-xs">Sections</span></div><div class="bg-white/10 rounded-xl px-5 py-2"><span class="font-bold text-white">APA 7th</span> <span class="text-xs">Style</span></div></div></div></div>`
+    },
+    { // SLIDE 1 - Structure Overview
+      title: "Dissertation Map",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="gradient-header rounded-2xl text-white p-6 mb-8 shadow-xl"><h2 class="text-3xl font-bold">📘 Dissertation Structure Overview</h2><p class="text-blue-100 mt-2">5 Core Chapters · 12 Sections · Complete framework</p></div><div class="grid md:grid-cols-3 gap-6 mb-8"><div class="cds-card p-5"><i class="fas fa-file-alt text-3xl text-amber-500 mb-3"></i><h3 class="font-bold text-lg">Preliminaries</h3><p class="text-slate-500 text-sm">Abstract, TOC, acknowledgements, acronyms</p></div><div class="cds-card p-5"><i class="fas fa-book-open text-3xl text-blue-600 mb-3"></i><h3 class="font-bold text-lg">Core Chapters</h3><p class="text-slate-500 text-sm">Intro, Lit Review, Methodology, Analysis, Conclusion</p></div><div class="cds-card p-5"><i class="fas fa-paperclip text-3xl text-emerald-600 mb-3"></i><h3 class="font-bold text-lg">Back Matter</h3><p class="text-slate-500 text-sm">References, appendices, consent forms</p></div></div><div class="grid grid-cols-2 md:grid-cols-5 gap-4"><div class="bg-white p-3 rounded-xl border shadow-sm"><div class="font-black text-blue-600">CH1</div><div class="text-sm font-semibold">Introduction</div></div><div class="bg-white p-3 rounded-xl border shadow-sm"><div class="font-black text-blue-600">CH2</div><div class="text-sm font-semibold">Literature Review</div></div><div class="bg-white p-3 rounded-xl border shadow-sm"><div class="font-black text-blue-600">CH3</div><div class="text-sm font-semibold">Methodology</div></div><div class="bg-white p-3 rounded-xl border shadow-sm"><div class="font-black text-blue-600">CH4</div><div class="text-sm font-semibold">Data Analysis</div></div><div class="bg-white p-3 rounded-xl border shadow-sm"><div class="font-black text-blue-600">CH5</div><div class="text-sm font-semibold">Conclusions</div></div></div><div class="mt-6 bg-amber-50 p-4 rounded-xl border border-amber-200"><i class="fas fa-lightbulb text-amber-500 mr-2"></i> <span class="font-medium">Key requirement:</span> APA 7th + Mendeley, abstract 250-350 words</div></div>`
+    },
+    { // SLIDE 2 - Chapter 1: General Introduction
+      title: "Ch1: Introduction",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="flex flex-wrap gap-6"><div class="flex-1 cds-card p-6"><i class="fas fa-rocket text-2xl text-amber-500"></i><h2 class="text-2xl font-bold mt-2">Purpose & Payoff</h2><p class="text-slate-600 mt-2">The introduction sets the scene, orients the reader, and demonstrates the study's contemporary relevance.</p><div class="flex flex-wrap gap-2 mt-4"><span class="bg-slate-100 px-3 py-1 rounded-full text-xs">Background</span><span class="bg-slate-100 px-3 py-1 rounded-full text-xs">Problem Statement</span><span class="bg-slate-100 px-3 py-1 rounded-full text-xs">Objectives</span><span class="bg-slate-100 px-3 py-1 rounded-full text-xs">Research Questions</span></div></div><div class="flex-1 cds-card p-6"><i class="fas fa-list-check text-2xl text-blue-600"></i><h2 class="text-2xl font-bold mt-2">Key Components</h2><ul class="list-disc list-inside text-slate-600 space-y-1 mt-2"><li>Background & context</li><li>Problem statement (what, where, consequence)</li><li>Research objectives (action verbs)</li><li>Significance & delimitations</li></ul><div class="mt-4 bg-gradient-to-r from-amber-50 to-amber-100 p-3 rounded-lg"><i class="fas fa-pen-fancy"></i> <strong>Interactive prompt:</strong> Write a 1‑sentence hook for your research topic.</div></div></div></div>`
+    },
+    { // SLIDE 3 - Background vs Problem Statement
+      title: "Background vs Problem",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="grid md:grid-cols-2 gap-8"><div class="cds-card p-6 border-l-8 border-l-amber-400"><i class="fas fa-book-open-cover text-3xl text-amber-500"></i><h2 class="text-xl font-bold mt-2">Background of the Study</h2><p class="text-slate-500 text-sm mt-2">Places research within scholarly literature, shows trends, existing knowledge gaps. Use recent citations.</p><div class="mt-3 bg-amber-50 p-3 rounded"><span class="font-semibold">✅ Good practice:</span> “While X has been studied extensively, the role of Y in context Z remains underexplored.”</div></div><div class="cds-card p-6 border-l-8 border-l-red-400"><i class="fas fa-exclamation-triangle text-3xl text-red-500"></i><h2 class="text-xl font-bold mt-2">Statement of the Problem</h2><p class="text-slate-500 text-sm mt-2">Shows urgency: what the problem is, where it occurs, consequences, intended output.</p><div class="mt-3 bg-red-50 p-3 rounded text-sm"><span class="font-semibold">📌 Example:</span> “In Zimbabwe’s public health sector, rapid EHR rollout lacks security protocols — 35% of facilities experienced data breaches.”</div></div></div><div class="mt-6 bg-blue-50 p-4 rounded-xl"><i class="fas fa-quote-left text-blue-400"></i> Remember: Problem statement must justify <strong>why</strong> the study has to be conducted now.</div></div>`
+    },
+    { // SLIDE 4 - Objectives, Questions, Significance
+      title: "Objectives & Questions",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="grid md:grid-cols-2 gap-6"><div class="cds-card p-5"><i class="fas fa-bullseye text-2xl text-amber-600"></i><h3 class="font-bold text-xl">Research Objectives</h3><p class="text-slate-500">Use outcome-oriented verbs: assess, determine, design, compare, establish.</p><div class="mt-3 bg-slate-50 p-2 rounded"><span class="font-mono text-sm">✅ To assess the impact of X on Y</span></div></div><div class="cds-card p-5"><i class="fas fa-question-circle text-2xl text-blue-600"></i><h3 class="font-bold text-xl">Research Questions</h3><p class="text-slate-500">Main question + 3-5 sub-questions (open-ended).</p><div class="mt-3 bg-slate-50 p-2 rounded"><span class="font-mono text-sm">How can X be improved to achieve Y?</span></div></div><div class="cds-card p-5"><i class="fas fa-star text-2xl text-emerald-600"></i><h3 class="font-bold text-xl">Significance</h3><p class="text-slate-500">Theoretical & practical contributions.</p></div><div class="cds-card p-5"><i class="fas fa-shield-alt text-2xl text-rose-600"></i><h3 class="font-bold text-xl">Assumptions & Delimitations</h3><p class="text-slate-500">Geographic scope, timeframe, methodological validity.</p></div></div><div class="mt-5 bg-indigo-50 rounded-xl p-4 text-indigo-800 text-sm"><i class="fas fa-lightbulb"></i> <strong>Action verbs library:</strong> assess · determine · design · develop · formulate · compare</div></div>`
+    },
+    // ========== SLIDE 5 (NEW) – CHAPTER 2: LITERATURE REVIEW ==========
+    { title: "Ch2: Literature Review",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto">
+        <div class="cds-card p-6 mb-6"><div class="flex items-center gap-3"><i class="fas fa-book text-3xl text-amber-500"></i><div><h2 class="text-2xl font-bold">Chapter 2: Literature Review</h2><p class="text-slate-500">Theoretical Frameworks, Knowledge Gaps & Critical Analysis</p></div></div></div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="cds-card p-5"><i class="fas fa-project-diagram text-blue-500"></i><h3 class="font-bold text-lg">Theoretical vs Conceptual Framework</h3><div class="mt-3 space-y-3"><div class="bg-slate-50 p-3 rounded"><span class="font-semibold">📖 Theoretical Framework:</span> Adopted from pre-existing theory, wider application.</div><div class="bg-slate-50 p-3 rounded"><span class="font-semibold">🧠 Conceptual Framework:</span> Developed by researcher from multiple perspectives when one theory is insufficient.</div></div><div class="mt-4 bg-amber-50 p-3 rounded"><i class="fas fa-arrow-right"></i> Existing Theory → Research Problem → Knowledge Gap</div></div>
+          <div class="cds-card p-5"><i class="fas fa-search text-emerald-500"></i><h3 class="font-bold text-lg">Knowledge Gap Identification</h3><ul class="list-disc ml-5 text-slate-600 space-y-1"><li><span class="font-semibold">Theoretical gap:</span> Limited research on X in context Y</li><li><span class="font-semibold">Methodological gap:</span> Previous studies used qualitative only</li><li><span class="font-semibold">Empirical gap:</span> Lack of data on Z phenomenon</li></ul><div class="mt-3 bg-red-50 p-2 rounded text-sm">🔍 Critical synthesis: compare, contrast, evaluate methods and contexts.</div></div>
+        </div>
+        <div class="mt-6 grid md:grid-cols-2 gap-6">
+          <div class="cds-card p-5"><i class="fas fa-sitemap"></i><h3 class="font-bold">Framework Components</h3><div class="flex flex-wrap gap-2 mt-2"><span class="bg-slate-100 px-2 py-1 rounded-full text-xs">Critical Synthesis</span><span class="bg-slate-100 px-2 py-1 rounded-full text-xs">Methodological Analysis</span><span class="bg-slate-100 px-2 py-1 rounded-full text-xs">Theoretical Convergence</span></div></div>
+          <div class="cds-card p-5"><i class="fas fa-comment-dots"></i><h3 class="font-bold">Your Analytical Voice</h3><p>Identify what is known, what is contested, what remains unexplored. Situate your current research within the scholarly conversation.</p><div class="mt-2 text-green-600 text-sm"><i class="fas fa-check-circle"></i> Framework established</div></div>
+        </div>
+      </div>`
+    },
+    { // SLIDE 6 - Sampling, Data Sources, Ethics (was slide 6, now index 6)
+      title: "Sampling & Ethics",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="grid md:grid-cols-2 gap-6"><div class="cds-card p-5"><i class="fas fa-users text-2xl text-indigo-500"></i><h3 class="font-bold">Sampling & Population</h3><p>Target population: define characteristics. Sample size: N=108 (90% response rate). Probability sampling (random, stratified).</p><div class="mt-2 w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full w-[85%]"></div></div></div><div class="cds-card p-5"><i class="fas fa-shield-heart text-2xl text-rose-500"></i><h3 class="font-bold">Ethical Considerations</h3><ul class="list-disc ml-5 text-slate-600"><li>Informed consent & voluntary participation</li><li>Confidentiality & data protection</li><li>Avoid harm & institutional approval</li></ul></div><div class="cds-card p-5 col-span-2"><i class="fas fa-tools"></i> <strong>Research instruments:</strong> Questionnaires (validated), interview guides, observation protocols.</div></div></div>`
+    },
+    { // SLIDE 7 - Validity, Reliability & Analysis Plans
+      title: "Validity & Analysis",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="grid md:grid-cols-2 gap-6"><div class="cds-card p-5"><i class="fas fa-check-double text-2xl text-amber-500"></i><h3 class="font-bold">Validity & Reliability</h3><p><strong>Validity types:</strong> content, construct, external. <strong>Reliability:</strong> Cronbach’s Alpha, test-retest.</p><div class="flex gap-2 mt-2"><span class="bg-slate-100 px-2 py-1 rounded text-xs">Triangulation</span><span class="bg-slate-100 px-2 py-1 rounded text-xs">Member checking</span></div></div><div class="cds-card p-5"><i class="fas fa-chart-pie text-2xl text-blue-500"></i><h3 class="font-bold">Analysis Techniques</h3><p>Quantitative: descriptive & inferential stats. Qualitative: thematic analysis, content analysis.</p><div class="mt-3 bg-blue-50 p-2 rounded text-sm">📊 Build‑your‑rigor checklist: peer review, reflexivity, audit trail.</div></div></div></div>`
+    },
+    { // SLIDE 8 - Data Presentation + interactive chart (Ch4)
+      title: "Data Analysis (Ch4)",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="cds-card p-5 mb-6"><h2 class="text-xl font-bold">📈 Response Rate & Interactive Chart</h2><div class="flex flex-wrap gap-4 mt-2"><div class="bg-green-100 px-4 py-2 rounded-full"><span class="font-bold">120</span> Sent</div><div class="bg-green-100 px-4 py-2 rounded-full"><span class="font-bold">108</span> Returned</div><div class="bg-green-100 px-4 py-2 rounded-full"><span class="font-bold">90%</span> Response rate</div></div></div><div class="grid md:grid-cols-2 gap-6"><div class="cds-card p-5"><i class="fas fa-chart-bar text-blue-500"></i><h3 class="font-bold">Analysis by Objective</h3><ul class="list-disc ml-5 text-sm"><li>Objective 1: Assess current practices</li><li>Objective 2: Analyze variable relationships</li></ul></div><div class="cds-card p-5"><div class="flex gap-2 mb-3" id="chartButtons"><button data-type="bar" class="text-xs px-3 py-1 rounded bg-blue-600 text-white">Bar</button><button data-type="line" class="text-xs px-3 py-1 rounded bg-slate-200">Line</button><button data-type="pie" class="text-xs px-3 py-1 rounded bg-slate-200">Pie</button><button data-type="doughnut" class="text-xs px-3 py-1 rounded bg-slate-200">Doughnut</button></div><canvas id="liveChart" height="180" style="max-height:200px"></canvas><p class="text-xs text-slate-400 mt-2">Data: responses per objective (n=108)</p></div></div></div>`,
+      hasChart: true
+    },
+    { // SLIDE 9 - Conclusions & Recommendations
+      title: "Conclusions & Recs",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="cds-card p-6 mb-6"><h2 class="text-2xl font-bold">📌 Summary & Conclusions</h2><p>Synthesize key findings, answer research questions, theoretical & practical implications.</p></div><div class="grid md:grid-cols-2 gap-6"><div class="cds-card p-5"><i class="fas fa-list-alt text-amber-500"></i><h3 class="font-bold">Recommendation Builder</h3><div><label class="text-xs">Target audience:</label><select id="recTarget" class="w-full border rounded p-1 text-sm"><option>Policy Makers</option><option>Practitioners</option><option>Academia</option></select><input id="recAction" placeholder="Recommendation action..." class="w-full border rounded p-1 text-sm mt-2"><button id="simulateRec" class="mt-2 bg-blue-600 text-white text-sm px-3 py-1 rounded w-full">➕ Generate suggestion</button><div id="recPreview" class="mt-3 text-xs bg-slate-100 p-2 rounded italic">Click to see example recommendation</div></div></div><div class="cds-card p-5"><i class="fas fa-microscope text-purple-500"></i><h3 class="font-bold">Further Research</h3><ul class="list-disc ml-5 text-sm"><li>Longitudinal studies on impact</li><li>Cross‑regional comparative analysis</li><li>Mixed‑methods expansion</li></ul></div></div></div>`
+    },
+    { // SLIDE 10 - Closing & Contacts
+      title: "Closing & Contacts",
+      content: `<div class="min-h-screen bg-gradient-to-br from-indigo-50 to-slate-100 flex items-center justify-center p-8"><div class="max-w-3xl w-full cds-card p-8 text-center"><i class="fas fa-heart text-5xl text-rose-400 mb-4"></i><h2 class="text-4xl font-bold mb-2">Thank You</h2><p class="text-slate-600 mb-6">Centre for Development Studies – Dissertation Guide</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left"><div><i class="fas fa-phone-alt text-blue-500 w-6"></i> WhatsApp: +263 777 573 395</div><div><i class="fas fa-envelope text-blue-500 w-6"></i> infor@cdscollege.com</div><div><i class="fas fa-globe text-blue-500 w-6"></i> www.cdscollege.org.zw</div><div><i class="fas fa-map-marker-alt text-blue-500 w-6"></i> 4 Elons Court, Bulawayo</div></div><div class="mt-8 border-t pt-6 text-sm text-slate-500"><i class="fas fa-book-open"></i> APA 7th edition | Mendeley reference manager</div></div></div>`
+    },
+    { // SLIDE 11 - Final Quiz & Wrap-up (no duplicate lit review)
+      title: "Quiz & Next Steps",
+      content: `<div class="p-6 md:p-10 max-w-6xl mx-auto"><div class="cds-card p-6"><i class="fas fa-brain text-3xl text-purple-500"></i><h2 class="text-2xl font-bold mt-2">Quick Knowledge Check</h2><div id="quizBlockFinal"><p class="mt-3">1️⃣ How many core chapters are recommended in a standard dissertation?</p><div class="flex gap-3 mt-1"><button class="quizAnsFinal bg-slate-200 px-4 py-1 rounded" data-correct="true">5</button><button class="quizAnsFinal bg-slate-200 px-4 py-1 rounded" data-correct="false">3</button><button class="quizAnsFinal bg-slate-200 px-4 py-1 rounded" data-correct="false">7</button></div><p class="mt-4">2️⃣ Which citation style does CDS recommend?</p><div class="flex gap-3"><button class="quizAnsFinal2 bg-slate-200 px-4 py-1 rounded" data-correct2="true">APA 7th</button><button class="quizAnsFinal2 bg-slate-200 px-4 py-1 rounded" data-correct2="false">MLA</button><button class="quizAnsFinal2 bg-slate-200 px-4 py-1 rounded" data-correct2="false">Chicago</button></div><div id="quizFeedbackFinal" class="mt-4 text-sm font-medium"></div></div><div class="mt-6 bg-green-50 p-4 rounded-lg"><i class="fas fa-check-circle text-green-600"></i> <strong>Next steps:</strong> Download templates, start writing your proposal, and consult your supervisor regularly.</div></div></div>`
+    }
+  ];
+
+  // ensure exactly 12 slides
+  if (slidesData.length !== 12) console.warn("Slide count mismatch", slidesData.length);
+
+  let currentIdx = 0;
+  let chartInstance = null;
+
+  const container = document.getElementById("slidesContainer");
+  const sidebarList = document.getElementById("sidebarList");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const progressBar = document.getElementById("globalProgress");
+
+  function buildSlides() {
+    container.innerHTML = "";
+    sidebarList.innerHTML = "";
+    slidesData.forEach((slide, idx) => {
+      const slideDiv = document.createElement("div");
+      slideDiv.className = "slide-item";
+      slideDiv.setAttribute("data-index", idx);
+      slideDiv.innerHTML = slide.content;
+      container.appendChild(slideDiv);
+
+      const sideItem = document.createElement("div");
+      sideItem.className = "sidebar-item";
+      const icons = ["fa-house-chimney","fa-sitemap","fa-book-open","fa-scale-balanced","fa-bullseye","fa-book","fa-users","fa-chart-line","fa-chart-pie","fa-clipboard-list","fa-address-card","fa-graduation-cap"];
+      sideItem.innerHTML = `<i class="fas ${icons[idx % icons.length]}"></i> <span>${slide.title}</span>`;
+      sideItem.addEventListener("click", () => goToSlide(idx));
+      sidebarList.appendChild(sideItem);
+    });
+  }
+
+  function goToSlide(index) {
+    if (index < 0) index = 0;
+    if (index >= slidesData.length) index = slidesData.length - 1;
+    currentIdx = index;
+    container.style.transform = `translateX(-${currentIdx * 100}%)`;
+    updateSidebarActive();
+    updateProgress();
+    if (currentIdx === 8) initChartOnSlide8();   // slide index 8 has chart
+    if (currentIdx === 9) attachRecEvents();     // slide 9 recommendation builder
+    if (currentIdx === 11) attachFinalQuizEvents();
+  }
+
+  function updateSidebarActive() {
+    document.querySelectorAll(".sidebar-item").forEach((item, i) => {
+      if (i === currentIdx) item.classList.add("active-slide");
+      else item.classList.remove("active-slide");
+    });
+  }
+
+  function updateProgress() {
+    const percent = ((currentIdx + 1) / slidesData.length) * 100;
+    progressBar.style.width = `${percent}%`;
+  }
+
+  function initChartOnSlide8() {
+    const canvas = document.getElementById("liveChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: ['Obj 1', 'Obj 2', 'Obj 3', 'Obj 4', 'Obj 5'], datasets: [{ label: 'Agreement (%)', data: [92, 85, 89, 78, 94], backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6'] }] },
+      options: { responsive: true, maintainAspectRatio: true }
+    });
+    const btns = document.querySelectorAll("#chartButtons button");
+    btns.forEach(btn => {
+      btn.removeEventListener("click", () => {});
+      btn.addEventListener("click", (e) => {
+        const type = btn.getAttribute("data-type");
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, { type: type, data: { labels: ['Obj 1','Obj 2','Obj 3','Obj 4','Obj 5'], datasets: [{ label: 'Response %', data: [92,85,89,78,94], backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6'] }] }, options: { responsive: true } });
+        btns.forEach(b => { b.classList.remove("bg-blue-600","text-white"); b.classList.add("bg-slate-200"); });
+        btn.classList.add("bg-blue-600","text-white");
+      });
+    });
+  }
+
+  function attachRecEvents() {
+    const btn = document.getElementById("simulateRec");
+    const target = document.getElementById("recTarget");
+    const actionInput = document.getElementById("recAction");
+    const preview = document.getElementById("recPreview");
+    if (btn && !btn.hasListener) {
+      btn.hasListener = true;
+      btn.addEventListener("click", () => {
+        const actor = target ? target.value : "Stakeholders";
+        const action = actionInput?.value.trim() || "implement evidence‑based strategies";
+        preview.innerHTML = `💡 Recommendation: ${actor} should ${action} within the next 12 months, measured by KPIs.`;
+      });
+    }
+  }
+
+  function attachFinalQuizEvents() {
+    const q1 = document.querySelectorAll(".quizAnsFinal");
+    const q2 = document.querySelectorAll(".quizAnsFinal2");
+    const feedback = document.getElementById("quizFeedbackFinal");
+    q1.forEach(btn => {
+      btn.removeEventListener("click", () => {});
+      btn.addEventListener("click", () => {
+        const isCorrect = btn.getAttribute("data-correct") === "true";
+        feedback.innerHTML = isCorrect ? "✅ Correct! 5 core chapters." : "❌ Try again: standard is 5 chapters (Introduction, Lit Review, Methodology, Analysis, Conclusions).";
+      });
+    });
+    q2.forEach(btn => {
+      btn.removeEventListener("click", () => {});
+      btn.addEventListener("click", () => {
+        const isCorrect = btn.getAttribute("data-correct2") === "true";
+        feedback.innerHTML = isCorrect ? "✅ Perfect! CDS uses APA 7th edition." : "❌ CDS recommends APA 7th edition for all submissions.";
+      });
+    });
+  }
+
+  function nextSlide() { if (currentIdx < slidesData.length-1) goToSlide(currentIdx+1); }
+  function prevSlide() { if (currentIdx > 0) goToSlide(currentIdx-1); }
+
+  prevBtn.addEventListener("click", prevSlide);
+  nextBtn.addEventListener("click", nextSlide);
+  window.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") nextSlide(); if (e.key === "ArrowLeft") prevSlide(); });
+
+  let touchStartX = 0;
+  container.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; });
+  container.addEventListener("touchend", (e) => { let diff = e.changedTouches[0].clientX - touchStartX; if (Math.abs(diff) > 50) diff > 0 ? prevSlide() : nextSlide(); });
+
+  buildSlides();
+  goToSlide(0);
+  setTimeout(() => { if (currentIdx === 8) initChartOnSlide8(); attachRecEvents(); attachFinalQuizEvents(); }, 100);
+</script>
+</body>
+</html>
